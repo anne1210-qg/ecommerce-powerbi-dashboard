@@ -1,0 +1,52 @@
+
+/* PROJECT: E-commerce Sales Dashboard
+   FILE: dax_measures.dax
+   AUTHOR: Anne Mai
+   DESCRIPTION: This file contains the DAX logic used for KPIs, Time Intelligence, and Customer Retention analysis.
+*/
+
+/* --- SECTION 1: KEY PERFORMANCE INDICATORS (KPIs) --- /*
+MEASURE 'DAX'[Total Sales] = SUM(fact_sales[Total Sales])
+MEASURE 'DAX'[Profit] = SUM(fact_sales[Profit])
+MEASURE 'DAX'[Total Customers] = DISTINCTCOUNT(dim_customers[CustomerID])
+MEASURE 'DAX'[Total Orders] = DISTINCTCOUNT(fact_sales[OrderID])
+MEASURE 'DAX'[Total Quantity Sold] = SUM('fact_sales'[Quantity])
+
+
+/* --- SECTION 2: RATIO AND MARGIN --- /*
+MEASURE 'DAX'[Average of Sales] = AVERAGE(fact_sales[Total Sales])
+MEASURE 'DAX'[Average Orders/Customer] = DIVIDE(DISTINCTCOUNT(fact_sales[OrderID]), DISTINCTCOUNT(dim_customers[CustomerID]))
+MEASURE 'DAX'[Average Revenue/Customer] = DIVIDE(SUM(fact_sales[Total Sales]),DISTINCTCOUNT(dim_customers[CustomerID]))
+MEASURE 'DAX'[Profit Margin %] = DIVIDE([Total Profit], [Total Sales], 0)
+
+
+/* --- SECTION 3: RETENTION AND RANKINGS --- /*
+MEASURE 'DAX'[Returning Customer %] = 
+VAR CurrentCustomers = VALUES('fact_sales'[CustomerID])
+VAR NewCustomersList = 
+    FILTER(
+        CurrentCustomers,
+        VAR FirstPurchaseDate = CALCULATE(MIN('fact_sales'[Date]), ALLEXCEPT('fact_sales', 'fact_sales'[CustomerID]))
+        RETURN FirstPurchaseDate >= MIN('dim_date'[Date]) && FirstPurchaseDate <= MAX('dim_date'[Date])
+    )
+VAR NewCustomerCount = COUNTROWS(NewCustomersList)
+VAR TotalActiveCustomers = COUNTROWS(CurrentCustomers)
+RETURN 
+DIVIDE(TotalActiveCustomers - NewCustomerCount, TotalActiveCustomers, 0)
+
+MEASURE 'DAX'[Top Product Share %] = 
+VAR TopProdSales = CALCULATE([Total Sales], TOPN(1, VALUES('dim_products'[Product Name]), [Total Sales], DESC))
+RETURN DIVIDE(TopProdSales, [Total Sales], 0)
+
+
+/* --- SECTION 4: TIME INTELLIGENCE --- /*
+MEASURE 'DAX'[Total Sales Last Year] = 
+CALCULATE(
+          SUM(fact_sales[Total Sales]),
+          SAMEPERIODLASTYEAR(dim_date[Date]))
+
+MEASURE 'DAX'[Total Sales YTD] = 
+TOTALYTD(
+        SUM(fact_sales[Total Sales]),
+        dim_date[Date])
+
