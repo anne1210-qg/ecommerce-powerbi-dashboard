@@ -60,4 +60,4 @@ This project presents an interactive Power BI dashboard designed to analyze 3-ye
 
   **Recommendation**: Reposition Home products as traffic or bundle-driven items rather than profit drivers. Align inventory planning with category-level demand and regional insights to avoid dead stock and excessive discounting.
 
-- Focus on top 10 and bottom 10 products to optimize profit in the future. Persistently unprofitable Home products should be reviewed, bundled, or removed to prevent capital loss and inefficient inventory usage.# ecommerce-powerbi-dashboard
+- Focus on top 10 and bottom 10 products to optimize profit in the future. Persistently unprofitable Home products should be reviewed, bundled, or removed to prevent capital loss and inefficient inventory usage.
